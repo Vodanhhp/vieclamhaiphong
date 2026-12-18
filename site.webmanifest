@@ -4,19 +4,13 @@
   "description": "Cổng thông tin việc làm Hải Phòng",
   "icons": [
     {
-      "src": "/android-chrome-192x192.png?v=20261118",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/android-chrome-512x512.png?v=20261118",
-      "sizes": "512x512",
-      "type": "image/png",
+      "src": "/favicon.svg?v=brand-247-jobs-20261218",
+      "sizes": "any",
+      "type": "image/svg+xml",
       "purpose": "any"
     }
   ],
-  "theme_color": "#176B5C",
+  "theme_color": "#102F2B",
   "background_color": "#F3F6F5",
   "display": "standalone"
 }
