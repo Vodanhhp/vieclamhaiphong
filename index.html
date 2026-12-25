@@ -1091,6 +1091,28 @@
             const industryFilter = document.getElementById("industryFilter"); const industryFilterHint = document.getElementById("industryFilterHint");
             const jobCount = document.getElementById("jobCount");
 
+            /* TÊN NGUỒN THEO TÊN MIỀN CỦA LINK TIN GỐC */
+            const sourceNames = {
+                "vieclamhaiphong.net": "Trung tâm DVVL Hải Phòng",
+                "vieclamhaiphong.com.vn": "Vieclamhaiphong.com.vn",
+                "vieclam.tv": "Vieclam.tv",
+                "careerviet.vn": "CareerViet",
+                "deepc.vn": "DEEP C Hải Phòng",
+                "vietnamworks.com": "VietnamWorks",
+            };
+
+            function getSourceName(row) {
+                const link = String(row[8] || "").trim();
+                let host = "";
+                try {
+                    host = new URL(link).hostname.replace(/^www\./, "").toLowerCase();
+                } catch (e) {}
+                if (sourceNames[host]) return sourceNames[host];
+                const explicit = String(row[11] || "").trim();
+                if (explicit) return explicit;
+                return host || "Chưa rõ nguồn";
+            }
+
             // Dữ liệu việc làm, mã tin trùng và trạng thái danh sách trước khi mở chi tiết
             let allJobs = [];
             let duplicateJobIds = new Set();
@@ -1140,6 +1162,8 @@
             <p>🏢 <strong>Công ty:</strong> ${escapeHTML(row[2])}</p>
 
             <p>📍 <strong>Khu vực:</strong> ${escapeHTML(row[3])}</p>
+
+            <p>🔗 <strong>Nguồn:</strong> ${escapeHTML(getSourceName(row))}</p>
 
             <p class="salary">
                 💰 Lương: ${escapeHTML(row[4] || "Chưa cập nhật")}
@@ -1893,7 +1917,7 @@
     ${
         String(row[10] || "")
             .toLowerCase()
-            .includes("đã hết hạn")
+            .includes("hết hạn")
             ? '<span class="status-expired">Đã hết hạn</span>'
             : String(row[10] || "")
                     .toLowerCase()
@@ -1910,6 +1934,8 @@
             <p>🏢 Công ty: ${escapeHTML(row[2])}</p>
 
             <p>📍 Khu vực: ${escapeHTML(row[3])}</p>
+
+            <p>🔗 Nguồn: ${escapeHTML(getSourceName(row))}</p>
 
             <p class="salary">
                 💰 Lương: ${escapeHTML(row[4] || "Chưa cập nhật")}
