@@ -1,0 +1,52 @@
+name: Apply ui-refresh stylesheet
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'ui-refresh.css'
+      - '.github/workflows/apply-ui-refresh.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Link ui-refresh.css in index.html
+        run: |
+          python - <<'PY'
+          import hashlib
+          import re
+          from pathlib import Path
+
+          css = Path("ui-refresh.css").read_bytes()
+          ver = hashlib.sha256(css).hexdigest()[:8]
+
+          p = Path("index.html")
+          s = p.read_text(encoding="utf-8")
+          if "</head>" not in s:
+              raise SystemExit("index.html has no </head>")
+
+          # Remove any old link, then add the current one just before </head>.
+          s = re.sub(r'[ \t]*<link[^>]*ui-refresh\.css[^>]*>\r?\n?', '', s)
+          tag = '<link rel="stylesheet" href="/ui-refresh.css?v=%s" />' % ver
+          s = s.replace("</head>", tag + "\n</head>", 1)
+          p.write_text(s, encoding="utf-8")
+          print("ui-refresh.css version", ver)
+          PY
+      - name: Commit index.html
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git diff --cached --quiet && exit 0
+          git commit -m "Link ui-refresh.css in index.html"
+          git push
