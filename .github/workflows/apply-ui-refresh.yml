@@ -7,6 +7,7 @@ on:
     paths:
       - 'ui-refresh.css'
       - 'ui-refresh-compact.css'
+      - 'ui-refresh-banner.css'
       - 'ui-refresh.js'
       - '.github/workflows/apply-ui-refresh.yml'
   workflow_dispatch:
@@ -39,6 +40,7 @@ jobs:
 
           css_ver = version("ui-refresh.css")
           compact_ver = version("ui-refresh-compact.css")
+          banner_ver = version("ui-refresh-banner.css")
           js_ver = version("ui-refresh.js")
 
           # Remove any old link/script for ui-refresh, then add the current ones.
@@ -47,13 +49,14 @@ jobs:
 
           links = (
               '<link rel="stylesheet" href="/ui-refresh.css?v=%s" />\n' % css_ver
-              + '<link rel="stylesheet" href="/ui-refresh-compact.css?v=%s" />' % compact_ver
+              + '<link rel="stylesheet" href="/ui-refresh-compact.css?v=%s" />\n' % compact_ver
+              + '<link rel="stylesheet" href="/ui-refresh-banner.css?v=%s" />' % banner_ver
           )
           script = '<script defer src="/ui-refresh.js?v=%s"></script>' % js_ver
           s = s.replace("</head>", links + "\n</head>", 1)
           s = s.replace("</body>", script + "\n</body>", 1)
           p.write_text(s, encoding="utf-8")
-          print("ui-refresh.css", css_ver, "ui-refresh-compact.css", compact_ver, "ui-refresh.js", js_ver)
+          print("ui-refresh.css", css_ver, "ui-refresh-compact.css", compact_ver, "ui-refresh-banner.css", banner_ver, "ui-refresh.js", js_ver)
           PY
       - name: Commit index.html
         run: |

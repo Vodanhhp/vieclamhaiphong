@@ -1,0 +1,49 @@
+/* =====================================================================
+   Vieclamhp247 – Cân lại bố cục banner đầu trang
+   Nạp SAU ui-refresh.css. Gom logo + địa điểm thành một cụm, tiêu đề
+   gọn một hàng trên máy tính, giảm chiều cao banner và khoảng trống.
+   ===================================================================== */
+
+.site-header {
+    padding: 0 28px 88px !important;
+}
+.header-content {
+    max-width: 960px !important;
+    padding: 40px 8px 0 !important;
+    text-align: center;
+}
+.header-tag {
+    margin-bottom: 12px !important;
+}
+.header-content h1 {
+    font-size: clamp(28px, 3.6vw, 42px) !important;
+    text-align: center !important;
+}
+.header-content p {
+    max-width: 600px;
+    margin: 12px auto 0 !important;
+    text-align: center;
+}
+main {
+    margin-top: -64px !important;
+}
+
+/* Máy tính: logo và địa điểm đứng cạnh nhau, liên kết dồn về bên phải */
+@media (min-width: 820px) {
+    .site-nav {
+        justify-content: flex-start;
+        gap: 14px !important;
+    }
+}
+
+@media (max-width: 650px) {
+    .site-header {
+        padding: 0 16px 80px !important;
+    }
+    .header-content {
+        padding: 28px 0 0 !important;
+    }
+    main {
+        margin-top: -56px !important;
+    }
+}
