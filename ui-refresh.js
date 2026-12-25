@@ -217,3 +217,263 @@
 
     oldButton.parentNode.replaceChild(topButton, oldButton);
 })();
+
+/* =====================================================================
+   Ứng dụng (PWA): đăng ký service worker và thanh "Cài ứng dụng".
+   Thanh chỉ hiện trên điện thoại, sau khi người dùng xem vài tin việc
+   hoặc dùng khoảng 1 phút, và không hiện lại trong 7 ngày.
+   ===================================================================== */
+(function () {
+    "use strict";
+
+    // Đăng ký service worker để trình duyệt cho cài ứng dụng
+    if ("serviceWorker" in navigator) {
+        window.addEventListener("load", function () {
+            navigator.serviceWorker.register("/sw.js").catch(function () {});
+        });
+    }
+
+    // Đã cài rồi thì không hiện thanh
+    var standalone =
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true;
+    if (standalone) return;
+
+    var STORAGE_KEY = "vlhp247-install-banner";
+    var COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
+    try {
+        var last = localStorage.getItem(STORAGE_KEY);
+        if (last && Date.now() - Number(last) < COOLDOWN_MS) return;
+    } catch (e) {}
+
+    var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent || "");
+    var VIEW_KEY = "vlhp247-job-views";
+    var deferredPrompt = null;
+    var intentReached = false;
+    var jobViews = 0;
+    var visibleSeconds = 0;
+
+    // Đếm số tin việc đã xem trong phiên (mỗi tin mở ở một trang riêng)
+    try {
+        jobViews = Number(sessionStorage.getItem(VIEW_KEY)) || 0;
+        if (jobViews >= 2) intentReached = true;
+    } catch (e) {}
+
+    // Kiểu dáng cho thanh cài đặt và chỗ dịch chuyển nút "Về đầu trang"
+    var style = document.createElement("style");
+    style.textContent = `
+.install-banner {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    z-index: 9998;
+    display: none;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 12px 12px 16px;
+    background: #102F2B;
+    color: #fff;
+    border: 1px solid #23835F;
+    border-radius: 16px;
+    box-shadow: 0 12px 28px rgba(16, 47, 43, .34);
+    font-family: "Be Vietnam Pro", Arial, sans-serif;
+}
+.install-banner.is-open { display: flex; }
+@media (min-width: 821px) {
+    .install-banner { display: none !important; }
+}
+.install-banner-text {
+    flex: 1;
+    min-width: 0;
+    font-size: 12.5px;
+    line-height: 1.45;
+}
+.install-banner-text strong {
+    display: block;
+    margin-bottom: 2px;
+    font-size: 13.5px;
+    font-weight: 700;
+}
+.install-banner-text span { color: #C9E3DB; font-size: 12px; }
+.install-banner-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+.install-banner-install {
+    height: 36px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 999px;
+    background: #A5DED2;
+    color: #102F2B;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.install-banner-close {
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .12);
+    color: #fff;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+}
+body.install-banner-open footer { padding-bottom: 140px !important; }
+body.install-banner-open .feedback-button {
+    bottom: calc(var(--install-banner-height, 76px) + 28px) !important;
+}
+`;
+    document.head.appendChild(style);
+
+    var banner = document.createElement("div");
+    banner.className = "install-banner";
+    banner.setAttribute("role", "region");
+    banner.setAttribute("aria-label", "Cài ứng dụng");
+
+    var text = document.createElement("div");
+    text.className = "install-banner-text";
+    var title = document.createElement("strong");
+    title.textContent = "Cài ứng dụng Việc Làm Hải Phòng 247";
+    var desc = document.createElement("span");
+    desc.textContent = isIOS
+        ? "Bấm nút Chia sẻ rồi chọn “Thêm vào MH chính”."
+        : "Mở nhanh trên màn hình chính, tìm việc tiện hơn.";
+    text.appendChild(title);
+    text.appendChild(desc);
+
+    var actions = document.createElement("div");
+    actions.className = "install-banner-actions";
+
+    var installButton = null;
+    if (!isIOS) {
+        installButton = document.createElement("button");
+        installButton.type = "button";
+        installButton.className = "install-banner-install";
+        installButton.textContent = "Cài đặt";
+        actions.appendChild(installButton);
+    }
+
+    var closeButton = document.createElement("button");
+    closeButton.type = "button";
+    closeButton.className = "install-banner-close";
+    closeButton.setAttribute("aria-label", "Đóng thông báo cài ứng dụng");
+    closeButton.innerHTML = "&times;";
+    actions.appendChild(closeButton);
+
+    banner.appendChild(text);
+    banner.appendChild(actions);
+    document.body.appendChild(banner);
+
+    function rememberDismiss() {
+        try {
+            localStorage.setItem(STORAGE_KEY, String(Date.now()));
+        } catch (e) {}
+    }
+
+    function hideBanner() {
+        banner.classList.remove("is-open");
+        document.body.classList.remove("install-banner-open");
+    }
+
+    function closeBanner() {
+        hideBanner();
+        rememberDismiss();
+    }
+
+    // Đẩy nút "Về đầu trang" lên trên thanh cài đặt
+    function updateSpace() {
+        document.body.style.setProperty("--install-banner-height", banner.offsetHeight + "px");
+    }
+
+    // Chỉ hiện trên điện thoại / màn hình nhỏ
+    function isMobile() {
+        return window.matchMedia("(max-width: 820px)").matches;
+    }
+
+    window.addEventListener("resize", function () {
+        if (!banner.classList.contains("is-open")) return;
+        if (!isMobile()) {
+            hideBanner();
+            return;
+        }
+        updateSpace();
+    });
+
+    function maybeShow() {
+        if (!intentReached) return;
+        if (!deferredPrompt && !isIOS) return;
+        if (!isMobile()) return;
+        if (banner.classList.contains("is-open")) return;
+        banner.classList.add("is-open");
+        document.body.classList.add("install-banner-open");
+        updateSpace();
+    }
+
+    // Ý định cài: xem từ 2 tin việc hoặc dùng trang khoảng 1 phút
+    document.addEventListener(
+        "click",
+        function (event) {
+            var target = event.target;
+            if (!target || !target.closest) return;
+            if (!target.closest(".job-detail-link")) return;
+            jobViews += 1;
+            try {
+                sessionStorage.setItem(VIEW_KEY, String(jobViews));
+            } catch (e) {}
+            if (jobViews >= 2) {
+                intentReached = true;
+                maybeShow();
+            }
+        },
+        true
+    );
+
+    var timer = setInterval(function () {
+        if (document.visibilityState !== "visible") return;
+        visibleSeconds += 1;
+        if (visibleSeconds >= 60) {
+            clearInterval(timer);
+            intentReached = true;
+            maybeShow();
+        }
+    }, 1000);
+
+    window.addEventListener("beforeinstallprompt", function (event) {
+        event.preventDefault();
+        deferredPrompt = event;
+        maybeShow();
+    });
+
+    window.addEventListener("appinstalled", function () {
+        hideBanner();
+        rememberDismiss();
+    });
+
+    if (installButton) {
+        installButton.addEventListener("click", function () {
+            if (!deferredPrompt) return;
+            deferredPrompt.prompt();
+            deferredPrompt.userChoice
+                .then(function (choice) {
+                    deferredPrompt = null;
+                    if (choice && choice.outcome === "accepted") {
+                        hideBanner();
+                    } else {
+                        closeBanner();
+                    }
+                })
+                .catch(function () {
+                    closeBanner();
+                });
+        });
+    }
+
+    closeButton.addEventListener("click", closeBanner);
+})();
