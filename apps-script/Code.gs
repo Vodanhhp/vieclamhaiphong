@@ -1,5 +1,85 @@
 /** @OnlyCurrentDoc */
 
+/* =====================================================================
+   TRÍCH ĐOẠN NGẮN
+   Chỉ lưu tóm tắt ngắn kèm link về tin gốc, không chép toàn bộ
+   mô tả và yêu cầu để hạn chế rủi ro bản quyền và điều khoản.
+   ===================================================================== */
+const DO_DAI_TRICH_DOAN = 220;
+
+function taoTrichDoan_(text, maxLen) {
+  const limit = maxLen || DO_DAI_TRICH_DOAN;
+  const clean = String(text || "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  if (!clean) return "";
+  if (clean.length <= limit) return clean;
+
+  let cut = clean.substring(0, limit);
+  const lastSpace = cut.lastIndexOf(" ");
+  if (lastSpace > limit * 0.6) cut = cut.substring(0, lastSpace);
+
+  return cut.replace(/[\s,.;:–-]+$/, "") + "…";
+}
+
+/**
+ * Rút gọn các dòng đã có trong Sheet về trích đoạn ngắn.
+ * Chạy hàm này 1 lần trong Apps Script sau khi dán code mới.
+ */
+function rutGonTinCu() {
+  const lock = LockService.getScriptLock();
+
+  if (!lock.tryLock(30000)) {
+    Logger.log("Đang có tiến trình khác chạy. Bỏ qua lần này.");
+    return;
+  }
+
+  try {
+    const sheet = SpreadsheetApp.getActiveSpreadsheet()
+      .getSheetByName("ViecLam");
+
+    if (!sheet) throw new Error("Không tìm thấy sheet ViecLam");
+
+    const lastRow = sheet.getLastRow();
+    if (lastRow < 2) return;
+
+    const range = sheet.getRange(2, 1, lastRow - 1, 12);
+    const values = range.getValues();
+    let changed = 0;
+
+    for (let i = 0; i < values.length; i++) {
+      const moTa = String(values[i][5] || "");
+      const yeuCau = String(values[i][6] || "");
+
+      if (!moTa && !yeuCau) continue;
+
+      const goc = (moTa || yeuCau).trim();
+      const moi = taoTrichDoan_(goc, DO_DAI_TRICH_DOAN);
+
+      if (moTa !== moi || yeuCau !== "") {
+        values[i][5] = moi;
+        values[i][6] = "";
+        changed++;
+      }
+    }
+
+    if (changed > 0) {
+      sheet.getRange(2, 6, values.length, 2).setValues(
+        values.map(function(row) {
+          return [row[5], row[6]];
+        })
+      );
+    }
+
+    Logger.log("Đã rút gọn số tin: " + changed);
+
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+
 function doGet(e) {
   const sheet = SpreadsheetApp
     .getActiveSpreadsheet()
@@ -99,7 +179,6 @@ function doGet(e) {
       !hanNop ||
       !linkGoc ||
       !moTa ||
-      !yeuCau ||
       !/^https?:\/\//i.test(linkGoc)
     ) {
       row[10] = "Cần kiểm tra thủ công";
@@ -207,7 +286,7 @@ function capNhatTrangThaiLink() {
 
       if (
         !viTri || !congTy || !khuVuc || !hanNop ||
-        !linkGoc || !moTa || !yeuCau ||
+        !linkGoc || !moTa ||
         !/^https?:\/\//i.test(linkGoc)
       ) {
         newStatus = "Cần kiểm tra thủ công";
@@ -434,10 +513,14 @@ function capNhatMoTaYeuCau() {
         ).trim();
       }
 
-      if (!moTaCu && moTa) sheet.getRange(row, 6).setValue(moTa);
-      if (!yeuCauCu && yeuCau) sheet.getRange(row, 7).setValue(yeuCau);
+      const nguonTomTat = moTa || yeuCau;
 
-      if (moTa || yeuCau) updated++;
+      if (!moTaCu && nguonTomTat) {
+        sheet.getRange(row, 6).setValue(
+          taoTrichDoan_(nguonTomTat, DO_DAI_TRICH_DOAN)
+        );
+        updated++;
+      }
 
       Utilities.sleep(300);
 
@@ -605,7 +688,7 @@ function nhapNguonViecLam2() {
 
         rows.push([
           maTin, viTri, congTy, khuVuc, mucLuong,
-          moTa, yeuCau, hanNop, link, new Date(),
+          taoTrichDoan_(moTa || yeuCau), "", hanNop, link, new Date(),
           "Mới - chưa kiểm tra"
         ]);
 
@@ -872,8 +955,8 @@ function nhapNguonVieclamTV() {
         congTy,
         khuVuc,
         mucLuong,
-        moTa,
-        yeuCau,
+        taoTrichDoan_(moTa || yeuCau),
+        "",
         hanNop,
         link,
         new Date(),
@@ -1141,8 +1224,8 @@ function nhapNguonCareerViet() {
           : "",
         locationText,
         dinhDangLuong(job),
-        moTa,
-        yeuCau,
+        taoTrichDoan_(moTa || yeuCau),
+        "",
         hanNop,
         link,
         dinhDangNgay(job.datePosted) || dinhDangNgay(new Date().toISOString()),
@@ -1445,8 +1528,8 @@ function nhapNguonDEEPCHP() {
           company,
           area,
           data.mucLuong || "",
-          description,
-          requirements,
+          taoTrichDoan_(description || requirements),
+          "",
           data.hanNop || "",
           link,
           data.ngayCapNhat || "",
@@ -1674,8 +1757,8 @@ function nhapNguonVietnamWorks() {
           )];
           const khuVuc = locations.join(", ") || "Hải Phòng";
 
-          const moTa = htmlVietnamWorksSangText_(job.jobDescription);
-          const yeuCau = htmlVietnamWorksSangText_(job.jobRequirement);
+          const tomTat = htmlVietnamWorksSangText_(job.jobDescription) ||
+            htmlVietnamWorksSangText_(job.jobRequirement);
 
           rowsToAdd.push([
             "VNW-" + job.jobId,
@@ -1683,8 +1766,8 @@ function nhapNguonVietnamWorks() {
             company,
             khuVuc,
             layLuongVietnamWorks_(job),
-            moTa,
-            yeuCau,
+            taoTrichDoan_(tomTat),
+            "",
             dinhDangNgayVietnamWorks_(job.expiredOn),
             link,
             dinhDangNgayVietnamWorks_(job.approvedOn) ||
