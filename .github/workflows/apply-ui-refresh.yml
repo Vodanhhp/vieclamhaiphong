@@ -76,7 +76,7 @@ jobs:
                 </ul>
             </section>
             <!-- about:end -->
-"""
+          """
           s = re.sub(r'[ \t]*<!-- about:start -->.*?<!-- about:end -->\r?\n?', '', s, flags=re.S)
           anchor = '<div class="section-heading"><h2 class="compact-heading">Việc làm mới cập nhật</h2>'
           if anchor not in s:
