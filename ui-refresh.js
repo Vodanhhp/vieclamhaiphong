@@ -83,7 +83,7 @@
 
     var PHONE_DISPLAY = "0912 500 396";
     var PHONE_HREF = "tel:0912500396";
-    var EMAIL = "";
+    var EMAIL = "tuanluongpham@gmail.com";
 
     var about = document.getElementById("about");
     if (!about) return;
