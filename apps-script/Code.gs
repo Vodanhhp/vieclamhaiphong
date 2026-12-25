@@ -5,7 +5,7 @@
    Chỉ lưu tóm tắt ngắn kèm link về tin gốc, không chép toàn bộ
    mô tả và yêu cầu để hạn chế rủi ro bản quyền và điều khoản.
    ===================================================================== */
-const DO_DAI_TRICH_DOAN = 220;
+const DO_DAI_TRICH_DOAN = 350;
 
 function taoTrichDoan_(text, maxLen) {
   const limit = maxLen || DO_DAI_TRICH_DOAN;
@@ -1806,6 +1806,364 @@ function nhapNguonVietnamWorks() {
   } finally {
     lock.releaseLock();
   }
+}
+
+/* =====================================================================
+   NGUỒN MỚI: CVWORK.VN (robots.txt cho phép toàn bộ)
+   - Trang 1 có JSON-LD JobPosting; trang 2 trở đi đọc trang chi tiết.
+   - Chỉ lưu trích đoạn ngắn + link về nguồn, không lưu lương ước tính.
+   - Bỏ trùng theo link và theo "chức danh + công ty".
+   ===================================================================== */
+
+function layDanhSachJobTuJsonLdCVWork_(html) {
+  const scripts = html.match(
+    /<script[^>]*application\/ld\+json[^>]*>[\s\S]*?<\/script>/gi
+  ) || [];
+
+  const jobs = [];
+
+  scripts.forEach(function(script) {
+    const content = script
+      .replace(/^<script[^>]*>/i, "")
+      .replace(/<\/script>$/i, "")
+      .trim();
+
+    try {
+      const data = JSON.parse(content);
+      const arr = Array.isArray(data) ? data : [data];
+
+      arr.forEach(function(obj) {
+        if (!obj || obj["@type"] !== "ItemList") return;
+
+        (obj.itemListElement || []).forEach(function(el) {
+          const job = el && el.item;
+          if (job && job["@type"] === "JobPosting") jobs.push(job);
+        });
+      });
+    } catch (e) {}
+  });
+
+  return jobs;
+}
+
+function htmlCVWorkSangText_(html) {
+  return String(html || "")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/(p|li|div|h\d)>/gi, "\n")
+    .replace(/<li[^>]*>/gi, "• ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/[ \t]+/g, " ")
+    .replace(/ *\n */g, "\n")
+    .trim();
+}
+
+function layDiaDiemCVWork_(job) {
+  const loc = job && job.jobLocation;
+  const places = Array.isArray(loc) ? loc : [loc];
+  const names = [];
+
+  places.forEach(function(place) {
+    const addr = place && place.address ? place.address : place;
+    if (!addr) return;
+    const name = addr.addressLocality || addr.addressRegion || "";
+    if (name && !names.includes(name)) names.push(name);
+  });
+
+  return names.join(", ") || "Hải Phòng";
+}
+
+function layChiTietCVWork_(url) {
+  const response = UrlFetchApp.fetch(url, {
+    muteHttpExceptions: true,
+    followRedirects: true,
+    timeoutSeconds: 15,
+    headers: {
+      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Safari/537.36",
+      "Accept-Language": "vi"
+    }
+  });
+
+  if (response.getResponseCode() !== 200) return null;
+
+  const html = response.getContentText("UTF-8");
+
+  let title = (html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || [])[1] || "";
+  title = htmlCVWorkSangText_(title)
+    .replace(/^Tuyển dụng\s+/i, "")
+    .replace(/\s*-\s*Hải Phòng\s*$/i, "")
+    .trim();
+
+  const meta = (html.match(/<meta\s+name=["']description["']\s+content=["']([^"']+)["']/i) || [])[1] || "";
+  const companyMatch = meta.match(/^Công ty\s+(.+?)\s+tuyển dụng việc làm/i);
+  const company = companyMatch ? companyMatch[1].trim() : "";
+
+  const pmeta = (html.match(/<span class="pmeta">([\s\S]*?)<\/span>\s*(?:<a|<\/div>)/i) || [])[1] || "";
+  const locationMatch = pmeta.match(/<a[^>]*>([\s\S]*?)<\/a>/i);
+  const location = locationMatch ? htmlCVWorkSangText_(locationMatch[1]) : "";
+
+  const deadlineMatch = html.match(/class="jddl"[^>]*title="Hạn nộp\s+(\d{2}\/\d{2}\/\d{4})/i);
+  const deadline = deadlineMatch ? deadlineMatch[1] : "";
+
+  const descStart = html.indexOf('class="jdesc"');
+  let moTa = "";
+  if (descStart >= 0) {
+    const descHtml = html.slice(descStart).replace(/^class="jdesc"\s*>\s*/i, "");
+    const descEnd = descHtml.indexOf("</div>");
+    moTa = htmlCVWorkSangText_(
+      descEnd >= 0 ? descHtml.slice(0, descEnd) : descHtml.slice(0, 2000)
+    );
+  }
+
+  return {
+    title: title,
+    company: company,
+    location: location,
+    deadline: deadline,
+    moTa: moTa
+  };
+}
+
+function nhapNguonCVWork() {
+  const lock = LockService.getScriptLock();
+
+  if (!lock.tryLock(30000)) {
+    Logger.log("Đang có tiến trình khác chạy. Bỏ qua lần này.");
+    return;
+  }
+
+  try {
+    const sheet = SpreadsheetApp.getActiveSpreadsheet()
+      .getSheetByName("ViecLam");
+
+    if (!sheet) throw new Error("Không tìm thấy sheet ViecLam");
+
+    const BASE = "https://cvwork.vn/viec-lam/tinh/hai-phong";
+    const MAX_PAGES = 4;
+    const MAX_DETAIL_FETCH = 150;
+
+    const lastRow = sheet.getLastRow();
+    const existingLinks = new Set();
+    const existingKeys = new Set();
+
+    if (lastRow >= 2) {
+      const oldRows = sheet.getRange(2, 1, lastRow - 1, 11)
+        .getDisplayValues();
+
+      oldRows.forEach(function(row) {
+        const oldLink = String(row[8] || "").trim()
+          .split("?")[0].replace(/\/+$/, "").toLowerCase();
+        if (oldLink) existingLinks.add(oldLink);
+
+        const key = chuanHoaKhoaTrung_(row[1]) + "|" + chuanHoaKhoaTrung_(row[2]);
+        if (key !== "|") existingKeys.add(key);
+      });
+    }
+
+    const rowsToAdd = [];
+    let soTrung = 0;
+    let soLoi = 0;
+    let soDaTaiChiTiet = 0;
+
+    function themTin_(maTin, title, company, khuVuc, luong, tomTat, hanNop, link, ngay) {
+      if (!maTin || !title || !company || !link) return;
+
+      const normLink = link.split("?")[0].replace(/\/+$/, "").toLowerCase();
+      if (existingLinks.has(normLink)) { soTrung++; return; }
+
+      const key = chuanHoaKhoaTrung_(title) + "|" + chuanHoaKhoaTrung_(company);
+      if (existingKeys.has(key)) { soTrung++; return; }
+
+      rowsToAdd.push([
+        maTin,
+        title,
+        company,
+        khuVuc || "Hải Phòng",
+        luong || "Thỏa thuận",
+        taoTrichDoan_(tomTat),
+        "",
+        hanNop || "",
+        link,
+        ngay || "",
+        "Mới - chưa kiểm tra",
+        "CV Work"
+      ]);
+
+      existingLinks.add(normLink);
+      existingKeys.add(key);
+    }
+
+    // Trang 1: có JSON-LD JobPosting đầy đủ
+    try {
+      const res = UrlFetchApp.fetch(BASE, {
+        muteHttpExceptions: true,
+        followRedirects: true,
+        timeoutSeconds: 20,
+        headers: {
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Safari/537.36",
+          "Accept-Language": "vi"
+        }
+      });
+
+      if (res.getResponseCode() === 200) {
+        const jobs = layDanhSachJobTuJsonLdCVWork_(res.getContentText("UTF-8"));
+        Logger.log("CV Work trang 1: " + jobs.length + " tin JSON-LD");
+
+        jobs.forEach(function(job) {
+          try {
+            const id = job.identifier && job.identifier.value ? String(job.identifier.value) : "";
+            const link = String(job.url || "").trim();
+            const title = String(job.title || "").trim();
+            const company = job.hiringOrganization
+              ? String(job.hiringOrganization.name || "").trim()
+              : "";
+            const khuVuc = layDiaDiemCVWork_(job);
+            const hanNop = job.validThrough
+              ? dinhDangNgayVietnamWorks_(String(job.validThrough).substring(0, 10) + "T00:00:00+07:00")
+              : "";
+            const ngay = dinhDangNgayVietnamWorks_(
+              job.datePosted ? String(job.datePosted).substring(0, 10) + "T00:00:00+07:00" : ""
+            );
+
+            themTin_(
+              "CVW-" + id,
+              title,
+              company,
+              khuVuc,
+              "Thỏa thuận",
+              String(job.description || ""),
+              hanNop,
+              link,
+              ngay
+            );
+          } catch (e) {
+            soLoi++;
+          }
+        });
+      } else {
+        Logger.log("CV Work trang 1: HTTP " + res.getResponseCode());
+        soLoi++;
+      }
+    } catch (e) {
+      Logger.log("Lỗi trang 1 CV Work: " + e.message);
+      soLoi++;
+    }
+
+    // Trang 2 trở đi: đọc link tin rồi tải trang chi tiết
+    for (let page = 2; page <= MAX_PAGES; page++) {
+      if (soDaTaiChiTiet >= MAX_DETAIL_FETCH) break;
+
+      preTrang:
+      {
+        const pageUrl = BASE + "/trang-" + page;
+        let pageHtml;
+
+        try {
+          const res = UrlFetchApp.fetch(pageUrl, {
+            muteHttpExceptions: true,
+            followRedirects: true,
+            timeoutSeconds: 20,
+            headers: {
+              "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Safari/537.36",
+              "Accept-Language": "vi"
+            }
+          });
+
+          if (res.getResponseCode() !== 200) continue;
+          pageHtml = res.getContentText("UTF-8");
+        } catch (e) {
+          soLoi++;
+          continue;
+        }
+
+        const links = [...new Set(
+          (pageHtml.match(/https:\/\/cvwork\.vn\/viec-lam\/viec\/[a-z0-9-]+-\d+/gi) || [])
+            .map(function(x) { return x.toLowerCase(); })
+        )];
+
+        Logger.log("CV Work trang " + page + ": " + links.length + " link tin");
+
+        for (let i = 0; i < links.length; i++) {
+          if (soDaTaiChiTiet >= MAX_DETAIL_FETCH) break;
+
+          const link = links[i];
+          const normLink = link.replace(/\/+$/, "");
+
+          if (existingLinks.has(normLink)) { soTrung++; continue; }
+
+          const idMatch = link.match(/-(\d+)$/);
+          if (!idMatch) continue;
+
+          try {
+            const chiTiet = layChiTietCVWork_(link);
+            soDaTaiChiTiet++;
+            Utilities.sleep(150);
+
+            if (!chiTiet || !chiTiet.title || !chiTiet.company) {
+              soLoi++;
+              continue;
+            }
+
+            themTin_(
+              "CVW-" + idMatch[1],
+              chiTiet.title,
+              chiTiet.company,
+              chiTiet.location,
+              "Thỏa thuận",
+              chiTiet.moTa,
+              chiTiet.deadline,
+              link,
+              dinhDangNgayVietnamWorks_(new Date().toISOString())
+            );
+          } catch (e) {
+            soLoi++;
+          }
+        }
+      }
+    }
+
+    if (rowsToAdd.length > 0) {
+      sheet.getRange(
+        sheet.getLastRow() + 1,
+        1,
+        rowsToAdd.length,
+        12
+      ).setValues(rowsToAdd);
+    }
+
+    Logger.log("========== KẾT QUẢ CV WORK ==========");
+    Logger.log("Tin mới đã nhập: " + rowsToAdd.length);
+    Logger.log("Tin trùng bỏ qua: " + soTrung);
+    Logger.log("Đã tải trang chi tiết: " + soDaTaiChiTiet);
+    Logger.log("Lỗi: " + soLoi);
+
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * Tạo trigger chạy riêng nguồn CV Work mỗi 60 phút.
+ * Chạy hàm này 1 lần trong Apps Script là xong.
+ */
+function caiDatTriggerCVWork() {
+  ScriptApp.getProjectTriggers().forEach(function(t) {
+    if (t.getHandlerFunction() === "nhapNguonCVWork") {
+      ScriptApp.deleteTrigger(t);
+    }
+  });
+
+  ScriptApp.newTrigger("nhapNguonCVWork")
+    .timeBased()
+    .everyMinutes(60)
+    .create();
+
+  Logger.log("Đã tạo trigger CV Work mỗi 60 phút.");
 }
 
 /**
