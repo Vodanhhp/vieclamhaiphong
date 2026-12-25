@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - main
+    paths:
+      - 'favicon-247-20261218.svg'
+      - '.github/workflows/generate-brand-icons.yml'
   workflow_dispatch:
 
 permissions:
@@ -19,56 +22,69 @@ jobs:
           python-version: "3.x"
       - name: Generate PNG and ICO icon set
         run: |
-          python -m pip install pillow
+          python -m pip install pillow resvg-py==0.6.0
           python - <<'PY'
-          from PIL import Image, ImageDraw, ImageFont
+          import io
+          from PIL import Image
+          import resvg_py
+
+          svg = open("favicon-247-20261218.svg", encoding="utf-8").read()
+
+          def render(size, bg=None):
+              kwargs = dict(
+                  svg_string=svg,
+                  width=size,
+                  height=size,
+                  font_files=["/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"],
+                  sans_serif_family="DejaVu Sans",
+              )
+              if bg:
+                  kwargs["background"] = bg
+              data = bytes(resvg_py.svg_to_bytes(**kwargs))
+              return Image.open(io.BytesIO(data)).convert("RGBA")
+
+          # Favicon PNGs: transparent corners, same as the SVG.
+          for size in (16, 32, 48):
+              render(size).save(f"favicon-{size}x{size}.png", optimize=True)
+
+          # App icons: solid green behind the rounded square so launchers
+          # do not show white or black corners.
+          for name, size in (
+              ("apple-touch-icon.png", 180),
+              ("android-chrome-192x192.png", 192),
+              ("android-chrome-512x512.png", 512),
+          ):
+              render(size, bg="#176B5C").save(name, optimize=True)
+
+          render(48).save("favicon.ico", format="ICO", sizes=[(16, 16), (32, 32), (48, 48)])
+          PY
+      - name: Update icon links in index.html
+        run: |
+          python - <<'PY'
           from pathlib import Path
 
-          GREEN = "#176B5C"
-          MINT = "#B9D1C8"
-          WHITE = "#FFFFFF"
-          font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+          p = Path("index.html")
+          s = p.read_text(encoding="utf-8")
 
-          def make_icon(size):
-              im = Image.new("RGBA", (size, size), GREEN)
-              d = ImageDraw.Draw(im)
-              # Rounded-square background and fine mint border
-              radius = round(size * 0.22)
-              d.rounded_rectangle((1, 1, size-2, size-2), radius=radius,
-                                  fill=GREEN, outline=MINT, width=max(1, round(size*0.018)))
-              # Compact 24/7 monogram, matching the master SVG palette
-              f = ImageFont.truetype(font_path, max(8, round(size*0.49)))
-              f7 = ImageFont.truetype(font_path, max(8, round(size*0.49)))
-              box24 = d.textbbox((0, 0), "24", font=f)
-              box7 = d.textbbox((0, 0), "7", font=f7)
-              w24 = box24[2] - box24[0]
-              w7 = box7[2] - box7[0]
-              gap = max(0, round(size*0.005))
-              total = w24 + gap + w7
-              x = (size-total)//2
-              y24 = (size-(box24[3]-box24[1]))//2 - box24[1]
-              y7 = (size-(box7[3]-box7[1]))//2 - box7[1]
-              d.text((x, y24), "24", font=f, fill=WHITE, stroke_width=0)
-              d.text((x+w24+gap, y7), "7", font=f7, fill=MINT, stroke_width=0)
-              return im
-
-          for n in (16, 32, 48, 180, 192, 512):
-              make_icon(n).save(f"icon-{n}.png", optimize=True)
-
-          # Standard filenames used by browsers and Apple devices
-          make_icon(16).save("favicon-16x16.png", optimize=True)
-          make_icon(32).save("favicon-32x32.png", optimize=True)
-          make_icon(48).save("favicon-48x48.png", optimize=True)
-          make_icon(180).save("apple-touch-icon.png", optimize=True)
-          make_icon(192).save("android-chrome-192x192.png", optimize=True)
-          make_icon(512).save("android-chrome-512x512.png", optimize=True)
-          make_icon(48).save("favicon.ico", format="ICO",
-                             sizes=[(16,16), (32,32), (48,48)])
+          old_icon = '        <link rel="icon" type="image/svg+xml" href="/favicon-247-20261218.svg" />'
+          new_icon = '\n'.join([
+              '        <link rel="icon" type="image/svg+xml" href="/favicon-247-20261218.svg?v=20261225" />',
+              '        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=20261225" />',
+              '        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=20261225" />',
+              '        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261225" />',
+          ])
+          if old_icon in s:
+              s = s.replace(old_icon, new_icon, 1)
+          s = s.replace('<link rel="manifest" href="/site.webmanifest?v=20261118" />',
+                        '<link rel="manifest" href="/site.webmanifest?v=20261225" />', 1)
+          s = s.replace('/icon-247.svg?v=brand-247-jobs-20261218',
+                        '/icon-247.svg?v=20261225', 1)
+          p.write_text(s, encoding="utf-8")
           PY
       - name: Commit generated icon files
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add favicon-16x16.png favicon-32x32.png favicon-48x48.png favicon.ico apple-touch-icon.png android-chrome-192x192.png android-chrome-512x512.png
-          git commit -m "Replace legacy favicon and app icons with 247 brand set" || exit 0
+          git add favicon-16x16.png favicon-32x32.png favicon-48x48.png favicon.ico apple-touch-icon.png android-chrome-192x192.png android-chrome-512x512.png index.html
+          git commit -m "Regenerate favicon and app icons from BaoTri Mini icon" || exit 0
           git push

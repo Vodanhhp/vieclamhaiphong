@@ -1,15 +1,15 @@
 /* Service worker cho Việc Làm Hải Phòng 247.
    Giúp trình duyệt cho phép cài ứng dụng và xem lại trang khi mạng yếu. */
 
-const CACHE_NAME = "vlhp247-v1";
+const CACHE_NAME = "vlhp247-v2";
 const CORE_ASSETS = [
     "/",
     "/index.html",
     "/site.webmanifest",
-    "/favicon-247-20261218.svg",
-    "/android-chrome-192x192.png",
-    "/android-chrome-512x512.png",
-    "/apple-touch-icon.png",
+    "/favicon-247-20261218.svg?v=20261225",
+    "/android-chrome-192x192.png?v=20261225",
+    "/android-chrome-512x512.png?v=20261225",
+    "/apple-touch-icon.png?v=20261225",
 ];
 
 self.addEventListener("install", (event) => {
