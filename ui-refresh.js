@@ -73,3 +73,125 @@
         card.addEventListener("click", focusOnResults);
     });
 })();
+
+/* =====================================================================
+   Mục "Giới thiệu": không hiện trên trang.
+   Chỉ hiện trong cửa sổ bật lên khi bấm nút "Giới thiệu" ở thanh điều hướng.
+   ===================================================================== */
+(function () {
+    "use strict";
+
+    var PHONE_DISPLAY = "0912 500 396";
+    var PHONE_HREF = "tel:0912500396";
+    var EMAIL = "";
+
+    var about = document.getElementById("about");
+    if (!about) return;
+
+    var backdrop = document.createElement("div");
+    backdrop.className = "about-modal-backdrop";
+    backdrop.hidden = true;
+
+    var dialog = document.createElement("div");
+    dialog.className = "about-modal";
+    dialog.setAttribute("role", "dialog");
+    dialog.setAttribute("aria-modal", "true");
+    dialog.setAttribute("aria-labelledby", "aboutTitle");
+
+    var closeButton = document.createElement("button");
+    closeButton.type = "button";
+    closeButton.className = "about-modal-close";
+    closeButton.setAttribute("aria-label", "Đóng cửa sổ giới thiệu");
+    closeButton.innerHTML = "&times;";
+
+    dialog.appendChild(closeButton);
+    backdrop.appendChild(dialog);
+    document.body.appendChild(backdrop);
+
+    // Đưa nội dung giới thiệu vào cửa sổ
+    dialog.appendChild(about);
+
+    // Thông tin liên hệ: điện thoại và email
+    var contact = document.createElement("div");
+    contact.className = "about-contact";
+    var rows = [
+        { icon: "☎", label: "Điện thoại", text: PHONE_DISPLAY, href: PHONE_HREF },
+        { icon: "✉", label: "Email", text: EMAIL, href: EMAIL ? "mailto:" + EMAIL : "" },
+    ];
+    rows.forEach(function (row) {
+        if (!row.text) return;
+        var item = document.createElement("a");
+        item.className = "about-contact-item";
+        item.href = row.href;
+        var icon = document.createElement("span");
+        icon.className = "about-icon";
+        icon.setAttribute("aria-hidden", "true");
+        icon.textContent = row.icon;
+        var text = document.createElement("span");
+        text.className = "about-contact-text";
+        var label = document.createElement("strong");
+        label.textContent = row.label;
+        var value = document.createElement("span");
+        value.textContent = row.text;
+        text.appendChild(label);
+        text.appendChild(value);
+        item.appendChild(icon);
+        item.appendChild(text);
+        contact.appendChild(item);
+    });
+
+    var cta = about.querySelector(".about-cta");
+    if (cta && cta.parentNode) {
+        cta.parentNode.insertBefore(contact, cta);
+    } else {
+        dialog.appendChild(contact);
+    }
+
+    var lastFocus = null;
+
+    function openModal(event) {
+        if (event) event.preventDefault();
+        lastFocus = document.activeElement;
+        backdrop.hidden = false;
+        document.body.classList.add("about-modal-open");
+        dialog.scrollTop = 0;
+        closeButton.focus();
+    }
+
+    function closeModal() {
+        if (backdrop.hidden) return;
+        backdrop.hidden = true;
+        document.body.classList.remove("about-modal-open");
+        if (lastFocus && typeof lastFocus.focus === "function") {
+            lastFocus.focus();
+        }
+        lastFocus = null;
+    }
+
+    document.querySelectorAll('a[href="#about"]').forEach(function (link) {
+        link.addEventListener("click", openModal);
+    });
+
+    closeButton.addEventListener("click", closeModal);
+
+    backdrop.addEventListener("click", function (event) {
+        if (event.target === backdrop) closeModal();
+    });
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" || event.key === "Esc") closeModal();
+    });
+
+    // Nút "Tìm việc ngay": đóng cửa sổ rồi đưa về ô tìm kiếm
+    if (cta) {
+        cta.addEventListener("click", function (event) {
+            event.preventDefault();
+            closeModal();
+            var panel = document.getElementById("searchPanel");
+            if (panel) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+    }
+
+    // Mở sẵn cửa sổ nếu đường dẫn có #about
+    if (window.location.hash === "#about") openModal();
+})();
