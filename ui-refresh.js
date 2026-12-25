@@ -182,16 +182,38 @@
         if (event.key === "Escape" || event.key === "Esc") closeModal();
     });
 
-    // Nút "Tìm việc ngay": đóng cửa sổ rồi đưa về ô tìm kiếm
+    // Nút trong cửa sổ giới thiệu: đổi "Tìm việc ngay" thành "Gửi phản hồi"
     if (cta) {
-        cta.addEventListener("click", function (event) {
-            event.preventDefault();
-            closeModal();
-            var panel = document.getElementById("searchPanel");
-            if (panel) panel.scrollIntoView({ behavior: "smooth", block: "start" });
-        });
+        var FEEDBACK_URL = "https://docs.google.com/forms/d/e/1FAIpQLScLptlwm4EdVJsAj2u7XMB4mtDKW_FicnZOJNmyE6ZGsCnLLw/viewform?usp=publish-editor";
+        cta.textContent = "Gửi phản hồi";
+        cta.href = FEEDBACK_URL;
+        cta.target = "_blank";
+        cta.rel = "noopener noreferrer";
     }
 
     // Mở sẵn cửa sổ nếu đường dẫn có #about
     if (window.location.hash === "#about") openModal();
+})();
+
+/* =====================================================================
+   Nút nổi góc phải dưới: chuyển "Gửi phản hồi" thành "Về đầu trang".
+   ===================================================================== */
+(function () {
+    "use strict";
+
+    var oldButton = document.querySelector(".feedback-button");
+    if (!oldButton) return;
+
+    var topButton = document.createElement("button");
+    topButton.type = "button";
+    topButton.className = "feedback-button";
+    topButton.setAttribute("aria-label", "Về đầu trang");
+    topButton.textContent = "↑ Về đầu trang";
+    topButton.style.cssText = "position: fixed; right: 16px; bottom: 16px; z-index: 9999; cursor: pointer;";
+
+    topButton.addEventListener("click", function () {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    oldButton.parentNode.replaceChild(topButton, oldButton);
 })();
