@@ -106,22 +106,9 @@ function doGet(e) {
       continue;
     }
 
-    try {
-      const response = UrlFetchApp.fetch(linkGoc, {
-        muteHttpExceptions: true,
-        followRedirects: true,
-        timeoutSeconds: 15
-      });
-
-      const code = response.getResponseCode();
-
-      row[10] = code >= 200 && code < 400
-        ? "Đã kiểm tra thông tin cơ bản"
-        : "Cần kiểm tra thủ công";
-
-    } catch (error) {
-      row[10] = "Cần kiểm tra thủ công";
-    }
+    // KHÔNG gọi mạng trong doGet để web tải nhanh.
+    // Việc kiểm tra link do capNhatTrangThaiLink() chạy nền đảm nhiệm.
+    row[10] = "Chờ kiểm tra";
   }
 
   // GHI CẬP NHẬT TRẠNG THÁI VÀO CỘT K (chỉ ghi khi có thay đổi)
@@ -175,6 +162,102 @@ function doGet(e) {
   return ContentService
     .createTextOutput(JSON.stringify(result))
     .setMimeType(ContentService.MimeType.JSON);
+}
+
+
+/* =====================================================================
+   KIỂM TRA LINK TIN ĐĂNG (chạy nền, không nằm trong doGet)
+   Mỗi lần xử lý tối đa MAX_ROWS tin để không quá thời gian chạy.
+   ===================================================================== */
+function capNhatTrangThaiLink() {
+  const lock = LockService.getScriptLock();
+
+  if (!lock.tryLock(30000)) {
+    Logger.log("Đang có tiến trình khác chạy. Bỏ qua lần này.");
+    return;
+  }
+
+  try {
+    const sheet = SpreadsheetApp.getActiveSpreadsheet()
+      .getSheetByName("ViecLam");
+
+    if (!sheet) throw new Error("Không tìm thấy sheet ViecLam");
+
+    const MAX_ROWS = 60;
+    const data = sheet.getDataRange().getDisplayValues();
+    let checked = 0;
+
+    for (let i = 1; i < data.length && checked < MAX_ROWS; i++) {
+      const row = data[i];
+      const status = String(row[10] || "").trim();
+
+      if (status !== "Mới - chưa kiểm tra" && status !== "Chờ kiểm tra") {
+        continue;
+      }
+
+      const viTri = row[1];
+      const congTy = row[2];
+      const khuVuc = row[3];
+      const moTa = row[5];
+      const yeuCau = row[6];
+      const hanNop = row[7];
+      const linkGoc = String(row[8] || "").trim();
+
+      let newStatus;
+
+      if (
+        !viTri || !congTy || !khuVuc || !hanNop ||
+        !linkGoc || !moTa || !yeuCau ||
+        !/^https?:\/\//i.test(linkGoc)
+      ) {
+        newStatus = "Cần kiểm tra thủ công";
+      } else {
+        try {
+          const response = UrlFetchApp.fetch(linkGoc, {
+            muteHttpExceptions: true,
+            followRedirects: true,
+            timeoutSeconds: 10,
+            headers: { "User-Agent": "Mozilla/5.0" }
+          });
+
+          const code = response.getResponseCode();
+          newStatus = code >= 200 && code < 400
+            ? "Đã kiểm tra thông tin cơ bản"
+            : "Cần kiểm tra thủ công";
+        } catch (error) {
+          newStatus = "Cần kiểm tra thủ công";
+        }
+      }
+
+      sheet.getRange(i + 1, 11).setValue(newStatus);
+      checked++;
+      Utilities.sleep(150);
+    }
+
+    Logger.log("Đã kiểm tra link: " + checked + " tin");
+
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * Tạo trigger kiểm tra link mỗi 10 phút.
+ * Chạy hàm này 1 lần trong Apps Script là xong.
+ */
+function caiDatTriggerKiemTra() {
+  ScriptApp.getProjectTriggers().forEach(function(t) {
+    if (t.getHandlerFunction() === "capNhatTrangThaiLink") {
+      ScriptApp.deleteTrigger(t);
+    }
+  });
+
+  ScriptApp.newTrigger("capNhatTrangThaiLink")
+    .timeBased()
+    .everyMinutes(10)
+    .create();
+
+  Logger.log("Đã tạo trigger kiểm tra link mỗi 10 phút.");
 }
 
 
