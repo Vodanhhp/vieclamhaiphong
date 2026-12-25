@@ -28,22 +28,124 @@ main {
     margin-top: -64px !important;
 }
 
-/* Máy tính: logo và địa điểm đứng cạnh nhau, liên kết dồn về bên phải */
-@media (min-width: 820px) {
+/* Từ máy tính bảng trở lên: logo và địa điểm đứng cạnh nhau */
+@media (min-width: 651px) {
     .site-nav {
         justify-content: flex-start;
         gap: 14px !important;
     }
 }
 
+/* Máy tính bảng: thu gọn khoảng cách trước hàng chữ chính */
+@media (min-width: 651px) and (max-width: 819px) {
+    .header-content {
+        padding-top: 28px !important;
+    }
+}
+
 @media (max-width: 650px) {
     .site-header {
-        padding: 0 16px 80px !important;
+        padding: 0 16px 76px !important;
     }
+
+    /* Một hàng: logo bên trái, địa điểm bên phải. Không xuống dòng. */
+    .site-nav {
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 8px !important;
+        padding: 12px 0 10px !important;
+    }
+    .site-nav-brand {
+        min-width: 0;
+        gap: 9px !important;
+        white-space: nowrap;
+    }
+    .site-nav-brand strong {
+        font-size: 13px !important;
+    }
+    .site-nav-mark {
+        width: 34px !important;
+        height: 34px !important;
+        flex: 0 0 34px !important;
+        border-radius: 10px !important;
+    }
+    .location-pill {
+        flex: 0 0 auto;
+        padding: 4px 11px !important;
+        font-size: 11.5px !important;
+        white-space: nowrap;
+    }
+
+    .site-nav-links {
+        padding: 10px 0 2px !important;
+        gap: 18px !important;
+        justify-content: flex-start !important;
+    }
+    .site-nav-links a {
+        padding: 3px 0 2px;
+        font-size: 12.5px !important;
+    }
+
     .header-content {
-        padding: 28px 0 0 !important;
+        padding: 16px 0 0 !important;
     }
+    .header-tag {
+        margin-bottom: 10px !important;
+        padding: 5px 12px !important;
+        font-size: 10px !important;
+    }
+    .header-content h1 {
+        font-size: 27px !important;
+        line-height: 1.18 !important;
+    }
+    .header-content p {
+        margin: 10px auto 0 !important;
+        font-size: 13.5px !important;
+        line-height: 1.6 !important;
+    }
+
     main {
         margin-top: -56px !important;
+    }
+}
+
+@media (max-width: 380px) {
+    .site-nav-brand {
+        gap: 8px !important;
+    }
+    .site-nav-brand strong {
+        font-size: 12px !important;
+        letter-spacing: .02em !important;
+    }
+    .site-nav-mark {
+        width: 32px !important;
+        height: 32px !important;
+        flex: 0 0 32px !important;
+        border-radius: 9px !important;
+    }
+    .location-pill {
+        padding: 4px 9px !important;
+        font-size: 11px !important;
+    }
+    .site-nav-links {
+        gap: 14px !important;
+    }
+    .site-nav-links a {
+        font-size: 12px !important;
+    }
+    .header-content h1 {
+        font-size: 25px !important;
+    }
+}
+
+/* Điện thoại rất hẹp (320px): giữ 4 liên kết trên một hàng */
+@media (max-width: 340px) {
+    .site-nav-links {
+        gap: 10px !important;
+    }
+    .site-nav-links a {
+        font-size: 11.5px !important;
     }
 }
