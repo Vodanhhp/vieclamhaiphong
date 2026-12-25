@@ -1,0 +1,695 @@
+/* =====================================================================
+   Vieclamhp247 – Làm mới giao diện (bản 2026-12)
+   File này được nạp SAU style trong index.html nên thắng các quy tắc cũ.
+   Giữ nguyên tông xanh lá thương hiệu: #176B5C / #102F2B / #B9D1C8.
+   ===================================================================== */
+
+:root {
+    --v-primary: #176B5C;
+    --v-primary-dark: #10594C;
+    --v-green: #23835F;
+    --v-deep: #102F2B;
+    --v-bg: #EEF3F1;
+    --v-surface: #FFFFFF;
+    --v-text: #172B28;
+    --v-muted: #5F7268;
+    --v-border: #DCE7E2;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+    margin: 0;
+    background: var(--v-bg) !important;
+    color: var(--v-text);
+    font-family: "Be Vietnam Pro", Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+.site-shell {
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+    background: #F3F6F5;
+}
+
+/* ---------- Đầu trang: ảnh nền + dải màu xanh ---------- */
+.site-header {
+    position: relative;
+    padding: 0 28px 116px !important;
+    background:
+        linear-gradient(115deg, rgba(9, 36, 32, .92) 0%, rgba(16, 47, 43, .80) 42%, rgba(23, 107, 92, .42) 100%),
+        url("banner-haiphong.jpg") center 42% / cover no-repeat !important;
+    color: #fff;
+    box-shadow: none;
+    overflow: hidden;
+}
+.site-header::after {
+    content: "";
+    position: absolute;
+    right: -160px;
+    top: -160px;
+    width: 460px;
+    height: 460px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(185, 209, 200, .22), rgba(185, 209, 200, 0) 68%);
+    pointer-events: none;
+}
+
+.site-nav {
+    position: relative;
+    z-index: 2;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 16px 0 !important;
+    min-height: 0;
+    gap: 16px !important;
+    border-bottom: 1px solid rgba(221, 239, 231, .16) !important;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.site-nav-brand { gap: 11px !important; font-size: 14px !important; }
+.site-nav-mark {
+    width: 40px !important;
+    height: 40px !important;
+    flex: 0 0 40px !important;
+    border-radius: 11px !important;
+    border: 1px solid rgba(185, 209, 200, .35) !important;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, .22) !important;
+}
+.site-nav-brand strong {
+    font-size: 14px !important;
+    letter-spacing: .03em !important;
+    font-weight: 700 !important;
+}
+.location-pill {
+    font-size: 12px !important;
+    padding: 5px 12px !important;
+    font-weight: 600;
+    letter-spacing: .01em;
+}
+
+.site-nav-links {
+    position: relative;
+    z-index: 2;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 12px 0 13px !important;
+    gap: 26px !important;
+    justify-content: flex-start !important;
+}
+.site-nav-links a {
+    font-size: 13px !important;
+    font-weight: 600;
+    color: #DCEBE5 !important;
+    padding: 3px 0;
+    border-bottom: 2px solid transparent;
+    transition: color .18s ease, border-color .18s ease;
+}
+.site-nav-links a:hover { color: #fff !important; border-bottom-color: #8ED4AC; }
+
+.header-content {
+    position: relative;
+    z-index: 2;
+    max-width: 720px !important;
+    margin: 0 auto;
+    padding: 52px 8px 0 !important;
+    text-align: center;
+}
+.header-tag {
+    display: inline-block;
+    margin: 0 0 14px !important;
+    padding: 6px 14px !important;
+    border-radius: 999px !important;
+    border: 1px solid rgba(185, 209, 200, .35) !important;
+    background: rgba(255, 255, 255, .08) !important;
+    color: #BFE6D2 !important;
+    font-size: 11px !important;
+    font-weight: 700;
+    letter-spacing: .12em;
+}
+.header-content h1 {
+    margin: 0 !important;
+    color: #fff !important;
+    font-size: clamp(28px, 4.2vw, 44px) !important;
+    line-height: 1.14 !important;
+    font-weight: 800 !important;
+    letter-spacing: -.03em !important;
+    text-wrap: balance;
+}
+.header-content p {
+    margin: 14px auto 0 !important;
+    max-width: 560px;
+    color: #CFE3DB !important;
+    font-size: 15px !important;
+    line-height: 1.65 !important;
+}
+
+/* ---------- Khung nội dung ---------- */
+main {
+    position: relative;
+    z-index: 3;
+    max-width: 1120px;
+    margin: -82px auto 56px !important;
+    padding: 0 24px !important;
+}
+
+/* ---------- Ô tìm kiếm ---------- */
+.search-box {
+    margin: 0 0 4px !important;
+    padding: 24px !important;
+    border: 1px solid #E4EDE9 !important;
+    border-radius: 20px !important;
+    background: var(--v-surface) !important;
+    box-shadow: 0 22px 50px rgba(16, 47, 43, .14) !important;
+}
+.search-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+    padding: 0;
+}
+#keywordSearch { grid-column: 1; display: block; }
+.search-controls .location-line {
+    grid-column: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    align-self: stretch;
+    margin: 0;
+    padding: 0 18px;
+    border-radius: 12px;
+    background: #EAF4EF;
+    color: var(--v-primary);
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.location-dot { color: var(--v-green); margin-right: 0; font-size: 14px; }
+
+.search {
+    width: 100%;
+    min-width: 0;
+    height: 50px;
+    min-height: 50px;
+    padding: 0 16px;
+    border: 1.5px solid var(--v-border);
+    border-radius: 12px;
+    background: #FBFDFC;
+    color: var(--v-text);
+    font-family: "Be Vietnam Pro", Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.4;
+    transition: border-color .16s ease, box-shadow .16s ease, background .16s ease;
+}
+.search::placeholder { color: #8A9B94; }
+.search:hover { border-color: #C3D6CE; }
+.search:focus {
+    outline: none;
+    background: #fff;
+    border-color: var(--v-primary);
+    box-shadow: 0 0 0 4px rgba(23, 107, 92, .14);
+}
+select.search {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 40px;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23176B5C' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    cursor: pointer;
+}
+
+.filter-row {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 210px;
+    gap: 12px;
+    margin: 0;
+}
+.filter-row .search-button {
+    grid-column: auto;
+    min-height: 50px;
+    height: 50px;
+    padding: 0 22px;
+    border: 0;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #23835F 0%, #176B5C 100%);
+    color: #fff;
+    font-family: "Be Vietnam Pro", Arial, sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: .01em;
+    box-shadow: 0 8px 18px rgba(23, 107, 92, .26);
+    cursor: pointer;
+    transition: transform .16s ease, box-shadow .16s ease, filter .16s ease;
+}
+.filter-row .search-button:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.06);
+    box-shadow: 0 12px 24px rgba(23, 107, 92, .30);
+}
+.filter-row .search-button:active { transform: translateY(0); }
+#industryFilter:disabled { opacity: .55; background-color: #F0F3F1; cursor: not-allowed; }
+
+.filter-hint {
+    grid-column: 1 / -1;
+    margin: 4px 0 0;
+    color: var(--v-muted);
+    font-size: 12.5px;
+}
+
+/* ---------- 3 thẻ thống kê ---------- */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin: 20px 0 30px !important;
+}
+.stat-card {
+    min-height: 0;
+    padding: 18px 20px !important;
+    border: 1px solid #E1EAE6;
+    border-radius: 16px;
+    background: linear-gradient(180deg, #FFFFFF 0%, #F8FBFA 100%);
+    box-shadow: 0 3px 12px rgba(16, 47, 43, .04);
+}
+.stat-card strong {
+    color: var(--v-primary);
+    font-size: 26px !important;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -.02em;
+}
+.stat-card span {
+    margin-top: 2px;
+    color: var(--v-muted);
+    font-size: 12.5px !important;
+    font-weight: 500;
+}
+
+/* ---------- Ngành nghề ---------- */
+.industry-section { margin: 0 0 34px !important; }
+.compact-heading {
+    margin: 0 0 14px;
+    color: var(--v-text);
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -.01em;
+}
+.industry-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+.industry-card {
+    min-height: 0;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    border: 1px solid #DFE8E4;
+    border-radius: 14px;
+    background: #fff;
+    color: var(--v-text);
+    text-align: left;
+    font-family: "Be Vietnam Pro", Arial, sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.35;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(16, 47, 43, .035);
+    transition: border-color .18s ease, background .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+.industry-card span {
+    display: grid;
+    place-items: center;
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: #EAF4EF;
+    color: var(--v-primary);
+    font-size: 17px !important;
+    line-height: 1;
+}
+.industry-card:hover {
+    border-color: #8CB9A7;
+    background: #F5FBF8;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(16, 47, 43, .08);
+}
+.industry-card:focus-visible { outline: 2px solid var(--v-primary); outline-offset: 2px; }
+
+/* ---------- Tiêu đề danh sách việc làm ---------- */
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 16px !important;
+}
+.section-heading .compact-heading {
+    margin: 0;
+    padding-left: 13px;
+    border-left: 4px solid var(--v-primary);
+    font-size: 21px;
+    line-height: 1.3;
+}
+.job-count {
+    padding: 6px 13px;
+    border-radius: 999px;
+    background: #EAF4EF;
+    color: var(--v-primary) !important;
+    font-size: 12.5px !important;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.job-count:empty { display: none; }
+
+/* ---------- Danh sách việc làm ---------- */
+#jobList {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+#jobList > p {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 30px 20px;
+    border: 1px dashed #C9DAD3;
+    border-radius: 16px;
+    background: #fff;
+    color: var(--v-muted);
+    font-size: 14px !important;
+    text-align: center;
+}
+
+.job {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 22px 22px 20px !important;
+    border: 1px solid #E1EAE6 !important;
+    border-radius: 18px !important;
+    background: #fff !important;
+    box-shadow: 0 4px 14px rgba(16, 47, 43, .05) !important;
+    overflow: hidden;
+    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+.job::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 4px;
+    background: linear-gradient(90deg, #23835F, #4A9A83);
+    opacity: 0;
+    transition: opacity .2s ease;
+}
+.job:hover {
+    transform: translateY(-3px) !important;
+    border-color: #C4D9CE !important;
+    box-shadow: 0 14px 30px rgba(16, 47, 43, .10) !important;
+}
+.job:hover::before { opacity: 1; }
+
+.job h3 {
+    margin: 0 0 12px !important;
+    color: #123B33 !important;
+    font-size: 17px !important;
+    line-height: 1.45 !important;
+    font-weight: 700 !important;
+    letter-spacing: -.01em;
+    transition: color .18s ease;
+}
+.job:hover h3 { color: var(--v-primary) !important; }
+.job p {
+    margin: 5px 0 !important;
+    color: var(--v-muted) !important;
+    font-size: 13.5px !important;
+    line-height: 1.6 !important;
+    overflow-wrap: anywhere;
+}
+
+.job-status {
+    position: static;
+    order: -1;
+    align-self: flex-start;
+    margin: 0 0 10px !important;
+}
+.status-verified, .status-pending, .status-expired {
+    display: inline-block;
+    padding: 5px 11px !important;
+    border-radius: 999px !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+.status-verified { color: #176B5C !important; background: #E3F5EC !important; }
+.status-pending { color: #8A641B !important; background: #FBF2D9 !important; }
+.status-expired { color: #9A4545 !important; background: #F9E8E7 !important; }
+
+.job .salary {
+    float: none !important;
+    align-self: flex-start;
+    margin: 12px 0 0 !important;
+    padding: 7px 12px !important;
+    border-radius: 10px;
+    background: #EAF4EF !important;
+    color: var(--v-primary) !important;
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+    line-height: 1.45;
+}
+.job .job-date {
+    margin-top: 10px !important;
+    color: #82928B !important;
+    font-size: 12.5px !important;
+}
+
+/* Nút "Xem chi tiết" trong thẻ việc làm */
+.job > p:last-child { margin: auto 0 0 !important; padding-top: 16px; }
+.job .job-detail-link {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    height: 42px;
+    min-height: 42px;
+    padding: 0 14px;
+    border: 1px solid #CFE3DA;
+    border-radius: 12px !important;
+    background: #F1F7F4 !important;
+    color: var(--v-primary) !important;
+    font-family: "Be Vietnam Pro", Arial, sans-serif;
+    font-size: 14px !important;
+    font-weight: 700;
+    box-shadow: none !important;
+    transition: background .18s ease, color .18s ease, border-color .18s ease;
+}
+.job .job-detail-link:hover {
+    border-color: var(--v-primary);
+    background: var(--v-primary) !important;
+    color: #fff !important;
+}
+
+/* Trang chi tiết tin tuyển dụng */
+.job > h2 {
+    margin: 0 0 12px;
+    color: #123B33;
+    font-size: 24px;
+    line-height: 1.35;
+    letter-spacing: -.02em;
+}
+.job .detail {
+    color: #3E544C;
+    font-size: 14.5px;
+    line-height: 1.85;
+    padding-top: 12px;
+}
+.job .detail h3 {
+    padding-right: 0;
+    margin: 18px 0 4px !important;
+    color: var(--v-primary) !important;
+    font-size: 15px !important;
+    font-weight: 700;
+}
+.job .detail .action-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 0 18px;
+    border-radius: 12px;
+    background: var(--v-primary);
+    color: #fff !important;
+    font-family: "Be Vietnam Pro", Arial, sans-serif;
+    font-size: 13.5px;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 8px 18px rgba(23, 107, 92, .22);
+}
+.job > p .back-to-jobs.action-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 16px;
+    border-radius: 12px;
+    background: #F1F7F4;
+    color: var(--v-primary) !important;
+    font-size: 13.5px;
+    font-weight: 700;
+    text-decoration: none;
+}
+details { margin-top: 12px; padding-top: 10px; border-top: 1px solid #EDF1EE; }
+summary { color: var(--v-primary); font-size: 13.5px; font-weight: 600; }
+
+/* ---------- Trang chi tiết: ô tìm kiếm bị ẩn nên kéo nội dung lên đều ---------- */
+main:has(#searchPanel[style*="display: none"]) {
+    margin-top: 28px !important;
+}
+
+/* ---------- Chân trang ---------- */
+footer {
+    margin: 0 !important;
+    padding: 34px 24px !important;
+    background: var(--v-deep) !important;
+    border-top: 3px solid var(--v-green) !important;
+    color: #A9C4BB !important;
+    text-align: center !important;
+    font-size: 13px !important;
+    line-height: 1.7 !important;
+}
+footer strong {
+    display: inline-block;
+    margin-bottom: 2px;
+    color: #fff !important;
+    font-size: 16px !important;
+    font-weight: 800;
+    letter-spacing: .08em;
+}
+footer p { margin: 4px 0; }
+footer a { color: #B9D1C8 !important; }
+
+/* ---------- Nút gửi phản hồi ---------- */
+.feedback-button {
+    right: 18px !important;
+    bottom: 18px !important;
+    padding: 11px 18px !important;
+    border: 0 !important;
+    border-radius: 999px !important;
+    background: linear-gradient(135deg, #23835F, #176B5C) !important;
+    color: #fff !important;
+    font-family: "Be Vietnam Pro", Arial, sans-serif;
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+    box-shadow: 0 10px 24px rgba(16, 47, 43, .28) !important;
+    transition: transform .16s ease, box-shadow .16s ease, filter .16s ease;
+}
+.feedback-button:hover {
+    background: linear-gradient(135deg, #23835F, #176B5C) !important;
+    filter: brightness(1.08);
+    transform: translateY(-2px);
+    box-shadow: 0 14px 28px rgba(16, 47, 43, .32) !important;
+}
+
+/* ---------- Màn hình lớn: thanh điều hướng ngang một hàng ---------- */
+@media (min-width: 820px) {
+    .site-header {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        grid-template-areas:
+            "nav links"
+            "hero hero";
+        align-items: center;
+        column-gap: 24px;
+    }
+    .site-nav { grid-area: nav; width: 100%; border-bottom: 0 !important; }
+    .site-nav-links {
+        grid-area: links;
+        padding: 0 !important;
+        justify-content: flex-end !important;
+        gap: 24px !important;
+    }
+    .header-content { grid-area: hero; }
+}
+
+/* ---------- Màn hình vừa và điện thoại ---------- */
+@media (max-width: 900px) {
+    .filter-row { grid-template-columns: 1fr 1fr; }
+    .filter-row .search-button { grid-column: 1 / -1; }
+    .industry-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #jobList { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 650px) {
+    .site-header { padding: 0 16px 92px !important; }
+    .site-nav { padding: 12px 0 !important; }
+    .site-nav-mark { width: 36px !important; height: 36px !important; flex-basis: 36px !important; }
+    .site-nav-brand strong { font-size: 13px !important; }
+    .site-nav-links { padding: 10px 0 11px !important; gap: 18px !important; flex-wrap: wrap; }
+    .site-nav-links a { font-size: 12.5px !important; }
+    .header-content { padding: 36px 0 0 !important; }
+    .header-tag { font-size: 10px !important; padding: 5px 11px !important; margin-bottom: 12px !important; }
+    .header-content h1 { font-size: 27px !important; }
+    .header-content p { font-size: 13.5px !important; margin-top: 10px !important; }
+
+    main { margin: -62px auto 40px !important; padding: 0 14px !important; }
+    .search-box { padding: 16px !important; border-radius: 16px !important; }
+    .search-controls { grid-template-columns: 1fr; gap: 10px; }
+    #keywordSearch { grid-column: 1; }
+    .search-controls .location-line {
+        grid-column: 1;
+        justify-self: start;
+        align-self: auto;
+        height: 36px;
+        padding: 0 14px;
+        font-size: 12.5px;
+    }
+    .filter-row { grid-template-columns: 1fr; gap: 10px; }
+    .search, .filter-row .search-button { height: 46px; min-height: 46px !important; font-size: 14px !important; }
+
+    .stats-grid { gap: 8px; margin: 14px 0 24px !important; }
+    .stat-card { padding: 12px 12px !important; border-radius: 13px; }
+    .stat-card strong { font-size: 20px !important; }
+    .stat-card span { font-size: 11px !important; }
+
+    .compact-heading { font-size: 16px; margin-bottom: 10px; }
+    .industry-grid { gap: 8px; }
+    .industry-card { padding: 10px 11px; gap: 9px; font-size: 12.5px; border-radius: 12px; }
+    .industry-card span { flex-basis: 32px; width: 32px; height: 32px; border-radius: 9px; font-size: 15px !important; }
+
+    .section-heading { margin-bottom: 12px !important; }
+    .section-heading .compact-heading { font-size: 17px; padding-left: 11px; }
+    .job-count { font-size: 11.5px !important; padding: 5px 11px; }
+
+    .job { padding: 18px 16px 16px !important; border-radius: 15px !important; }
+    .job h3 { font-size: 15.5px !important; margin-bottom: 10px !important; }
+    .job p { font-size: 13px !important; }
+    .job-status { margin-bottom: 8px !important; }
+    .status-verified, .status-pending, .status-expired { font-size: 10px !important; padding: 4px 9px !important; }
+    .job .salary { font-size: 12.5px !important; }
+    .job .job-date { font-size: 12px !important; }
+    .job .job-detail-link { font-size: 13.5px !important; }
+    .job > h2 { font-size: 20px; }
+
+    footer { padding: 28px 18px !important; padding-bottom: 76px !important; font-size: 12.5px !important; }
+    .feedback-button { right: 12px !important; bottom: 12px !important; padding: 10px 16px !important; font-size: 13px !important; }
+}
+
+@media (max-width: 380px) {
+    .industry-grid { grid-template-columns: 1fr; }
+    .header-content h1 { font-size: 24px !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+}
