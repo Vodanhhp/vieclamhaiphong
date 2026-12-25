@@ -557,26 +557,26 @@ main:has(#searchPanel[style*="display: none"]) {
     margin-top: 28px !important;
 }
 
-/* ---------- Chân trang ---------- */
+/* ---------- Chân trang: gọn, nền chuyển màu xanh nhẹ ---------- */
 footer {
     margin: 0 !important;
-    padding: 34px 24px !important;
-    background: var(--v-deep) !important;
-    border-top: 3px solid var(--v-green) !important;
-    color: #A9C4BB !important;
+    padding: 20px 24px !important;
+    background: linear-gradient(115deg, #102F2B 0%, #165046 55%, #176B5C 100%) !important;
+    border-top: 2px solid var(--v-green) !important;
+    color: #C9DFD7 !important;
     text-align: center !important;
-    font-size: 13px !important;
-    line-height: 1.7 !important;
+    font-size: 12.5px !important;
+    line-height: 1.55 !important;
 }
 footer strong {
     display: inline-block;
-    margin-bottom: 2px;
+    margin-bottom: 0;
     color: #fff !important;
-    font-size: 16px !important;
+    font-size: 14px !important;
     font-weight: 800;
     letter-spacing: .08em;
 }
-footer p { margin: 4px 0; }
+footer p { margin: 2px 0; }
 footer a { color: #B9D1C8 !important; }
 
 /* ---------- Nút gửi phản hồi ---------- */
@@ -681,7 +681,7 @@ footer a { color: #B9D1C8 !important; }
     .job .job-detail-link { font-size: 13.5px !important; }
     .job > h2 { font-size: 20px; }
 
-    footer { padding: 28px 18px !important; padding-bottom: 76px !important; font-size: 12.5px !important; }
+    footer { padding: 16px 16px !important; padding-bottom: 64px !important; font-size: 12px !important; }
     .feedback-button { right: 12px !important; bottom: 12px !important; padding: 10px 16px !important; font-size: 13px !important; }
 }
 
