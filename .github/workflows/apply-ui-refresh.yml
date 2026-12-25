@@ -8,6 +8,7 @@ on:
       - 'ui-refresh.css'
       - 'ui-refresh-compact.css'
       - 'ui-refresh-banner.css'
+      - 'ui-refresh-about.css'
       - 'ui-refresh.js'
       - '.github/workflows/apply-ui-refresh.yml'
   workflow_dispatch:
@@ -41,6 +42,7 @@ jobs:
           css_ver = version("ui-refresh.css")
           compact_ver = version("ui-refresh-compact.css")
           banner_ver = version("ui-refresh-banner.css")
+          about_ver = version("ui-refresh-about.css")
           js_ver = version("ui-refresh.js")
 
           # Remove any old link/script for ui-refresh, then add the current ones.
@@ -50,13 +52,40 @@ jobs:
           links = (
               '<link rel="stylesheet" href="/ui-refresh.css?v=%s" />\n' % css_ver
               + '<link rel="stylesheet" href="/ui-refresh-compact.css?v=%s" />\n' % compact_ver
-              + '<link rel="stylesheet" href="/ui-refresh-banner.css?v=%s" />' % banner_ver
+              + '<link rel="stylesheet" href="/ui-refresh-banner.css?v=%s" />\n' % banner_ver
+              + '<link rel="stylesheet" href="/ui-refresh-about.css?v=%s" />' % about_ver
           )
           script = '<script defer src="/ui-refresh.js?v=%s"></script>' % js_ver
           s = s.replace("</head>", links + "\n</head>", 1)
           s = s.replace("</body>", script + "\n</body>", 1)
+
+          # About section: replaces the old empty intro at the footer with
+          # real content placed before the job list. Idempotent.
+          about = """            <!-- about:start -->
+            <section id="about" class="about-section" aria-labelledby="aboutTitle">
+                <div class="about-main">
+                    <span class="about-tag">GIỚI THIỆU</span>
+                    <h2 id="aboutTitle" class="compact-heading">Việc Làm Hải Phòng 247</h2>
+                    <p>Kênh thông tin việc làm tập trung cho thành phố Hải Phòng. Tin tuyển dụng được tổng hợp theo ngành nghề, cập nhật thường xuyên và dẫn nguồn rõ ràng để người tìm việc dễ dàng tra cứu.</p>
+                    <a class="about-cta" href="#searchPanel">Tìm việc ngay</a>
+                </div>
+                <ul class="about-points">
+                    <li><span class="about-icon" aria-hidden="true">▤</span><div><strong>Đa ngành nghề</strong><p>Kỹ thuật, sản xuất, logistics, kế toán, IT, nhân sự và nhiều ngành khác.</p></div></li>
+                    <li><span class="about-icon" aria-hidden="true">✓</span><div><strong>Nguồn rõ ràng</strong><p>Tin có trạng thái kiểm tra và nguồn đăng để bạn cân nhắc trước khi ứng tuyển.</p></div></li>
+                    <li><span class="about-icon" aria-hidden="true">⌖</span><div><strong>Tập trung Hải Phòng</strong><p>Việc làm tại địa phương, lọc nhanh theo ngành nghề và mức lương.</p></div></li>
+                </ul>
+            </section>
+            <!-- about:end -->
+"""
+          s = re.sub(r'[ \t]*<!-- about:start -->.*?<!-- about:end -->\r?\n?', '', s, flags=re.S)
+          anchor = '<div class="section-heading"><h2 class="compact-heading">Việc làm mới cập nhật</h2>'
+          if anchor not in s:
+              raise SystemExit("job list heading not found")
+          s = s.replace(anchor, about + "            " + anchor, 1)
+          s = s.replace('<a href="#siteFooter">Giới thiệu</a>', '<a href="#about">Giới thiệu</a>')
+
           p.write_text(s, encoding="utf-8")
-          print("ui-refresh.css", css_ver, "ui-refresh-compact.css", compact_ver, "ui-refresh-banner.css", banner_ver, "ui-refresh.js", js_ver)
+          print("ui-refresh.css", css_ver, "ui-refresh-compact.css", compact_ver, "ui-refresh-banner.css", banner_ver, "ui-refresh-about.css", about_ver, "ui-refresh.js", js_ver)
           PY
       - name: Commit index.html
         run: |
