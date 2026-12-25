@@ -1944,7 +1944,7 @@ function nhapNguonCVWork() {
     if (!sheet) throw new Error("Không tìm thấy sheet ViecLam");
 
     const BASE = "https://cvwork.vn/viec-lam/tinh/hai-phong";
-    const MAX_PAGES = 4;
+    const MAX_PAGES = 12; // quét tới trang 12; tin đã có sẽ bỏ qua nhanh
     const MAX_DETAIL_FETCH = 150;
 
     const lastRow = sheet.getLastRow();
@@ -2160,7 +2160,7 @@ function caiDatTriggerCVWork() {
 
   ScriptApp.newTrigger("nhapNguonCVWork")
     .timeBased()
-    .everyMinutes(60)
+    .everyHours(1)
     .create();
 
   Logger.log("Đã tạo trigger CV Work mỗi 60 phút.");
