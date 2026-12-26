@@ -1,0 +1,60 @@
+name: Update Open Graph meta tags
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/update-og.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-og:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update Open Graph image tags
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          p = Path("index.html")
+          s = p.read_text(encoding="utf-8")
+          before = s
+
+          s = s.replace(
+              '<meta property="og:image" content="https://vieclamhp247.com/banner-haiphong.jpg" />',
+              '<meta property="og:image" content="https://vieclamhp247.com/banner-haiphong.jpg?v=20261226" />',
+              1,
+          )
+          s = s.replace(
+              '<meta property="og:image:width" content="1200" />',
+              '<meta property="og:image:width" content="1424" />',
+              1,
+          )
+          s = s.replace(
+              '<meta property="og:image:height" content="630" />',
+              '<meta property="og:image:height" content="752" />\n        <meta property="og:image:alt" content="Cảng Hải Phòng - Việc làm Hải Phòng 247" />',
+              1,
+          )
+
+          if s != before:
+              p.write_text(s, encoding="utf-8")
+              print("index.html updated")
+          else:
+              print("index.html already up to date")
+          PY
+      - name: Commit changes
+        run: |
+          if git diff --quiet; then
+            echo "No changes to commit"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "Add og:image:alt, correct OG image dimensions and version image URL"
+          git push
